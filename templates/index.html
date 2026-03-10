@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>TraceBot AI Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+    <div class="main-container">
+
+        <!-- LEFT PANEL -->
+        <div class="dashboard">
+            <h1>TraceBot Life Detection System</h1>
+
+            <div class="card">
+                <div class="data">
+                    <h3>📍 Latitude</h3>
+                    <p id="lat">--</p>
+                </div>
+
+                <div class="data">
+                    <h3>📍 Longitude</h3>
+                    <p id="lon">--</p>
+                </div>
+
+                <div class="data">
+                    <h3>🧠 Human Detection Status</h3>
+                    <p id="status">--</p>
+                </div>
+            </div>
+
+            <button onclick="loadHumanData()" class="history-btn">
+                View Human Detection History
+            </button>
+
+            <div id="historyPanel" class="history-panel"></div>
+        </div>
+
+        <!-- RIGHT SIDE ALERT PANEL -->
+        <div id="alertPanel" class="alert-panel">
+            <h2>⚠ HUMAN DETECTED</h2>
+            <p>Immediate rescue action required.</p>
+            <p><strong>Location:</strong></p>
+            <p id="alertLocation"></p>
+        </div>
+
+    </div>
+
+    <script>
+        function fetchData() {
+            fetch('/data')
+            .then(response => response.json())
+            .then(data => {
+
+                document.getElementById("lat").innerText = data.latitude;
+                document.getElementById("lon").innerText = data.longitude;
+
+                const statusElement = document.getElementById("status");
+                const alertPanel = document.getElementById("alertPanel");
+
+                statusElement.innerText = data.human_status;
+
+                if (data.human_status === "Human") {
+                    statusElement.style.color = "#00ff88";
+                    alertPanel.style.display = "block";
+                    document.getElementById("alertLocation").innerText =
+                        data.latitude + ", " + data.longitude;
+                } else {
+                    statusElement.style.color = "#ff4d4d";
+                    alertPanel.style.display = "none";
+                }
+            });
+        }
+
+        function loadHumanData() {
+            fetch('/human-data')
+            .then(response => response.json())
+            .then(data => {
+                const historyPanel = document.getElementById("historyPanel");
+                historyPanel.innerHTML = "";
+
+                if (data.length === 0) {
+                    historyPanel.innerHTML = "<p>No Human Detections Yet</p>";
+                } else {
+                    data.forEach(item => {
+                        historyPanel.innerHTML += 
+                            "<p>📍 " + item.latitude + " , " + item.longitude + "</p>";
+                    });
+                }
+            });
+        }
+
+        fetchData();
+        setInterval(fetchData, 3000);
+    </script>
+
+</body>
+</html>
